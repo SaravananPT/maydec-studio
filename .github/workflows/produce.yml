@@ -30,7 +30,7 @@ jobs:
         with: { python-version: "3.11", cache: pip }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
       - run: npm ci && npx playwright install --with-deps chromium
-      - run: pip install -q kokoro-onnx soundfile numpy
+      - run: pip install -q -r requirements.txt
       - uses: actions/cache@v4
         with: { path: models, key: kokoro-v1.0 }
       - name: Voice model (Apache-2.0)
