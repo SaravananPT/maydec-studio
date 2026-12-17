@@ -55,8 +55,8 @@ jobs:
       - name: Publish to connected platforms
         run: node src/publish.mjs
         continue-on-error: true
-      - uses: actions/upload-artifact@v4
-        with: { name: episode, path: "${{ steps.produce.outputs.dir }}", retention-days: 14 }
+      # No upload-artifact: Actions artifacts on a PUBLIC repo are downloadable by any signed-in GitHub user.
+      # The only copy of the media is the owner-only draft release above.
       - name: Commit episode log
         run: |
           git config user.name "maydec-studio-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
