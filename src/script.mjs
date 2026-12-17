@@ -1,14 +1,26 @@
 // Original narration from verified facts only. LLM (GitHub Models, free) writes; validators enforce grounding; template fallback.
-const MODEL = process.env.SCRIPT_MODEL || 'openai/gpt-4.1-mini';
+// Free-tier LLM providers (OpenAI-compatible). GitHub Models was shut down (endpoint now returns a bare "OK"), so it's not used.
+// Order: Gemini (owner's free AI Studio key) → Cloudflare Workers AI (free daily allocation) → template fallback.
+const PROVIDERS = [
+  { name: 'gemini', ready: () => process.env.GEMINI_API_KEY, url: () => 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', key: () => process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL || 'gemini-2.5-flash' },
+  { name: 'cloudflare', ready: () => process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID, url: () => `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`, key: () => process.env.CLOUDFLARE_API_TOKEN, model: process.env.CF_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast' },
+];
+let MODEL = 'none';
 const BANNED = /(guarantee|you won't believe|shocking|doomsday|will hit earth|end of the world|scientists are baffled|nobody knows|secret|click|subscribe now|NASA warns)/i;
 
 async function llm(messages, temperature = 0.8) {
-  const token = process.env.GITHUB_TOKEN || process.env.GH_MODELS_TOKEN;
-  if (!token) throw new Error('no GitHub Models token');
-  const r = await fetch('https://models.github.ai/inference/chat/completions', { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, messages, temperature, response_format: { type: 'json_object' } }) });
-  if (!r.ok) throw new Error(`models HTTP ${r.status}: ${(await r.text()).slice(0, 200)}`);
-  return JSON.parse((await r.json()).choices[0].message.content);
+  const errors = [];
+  for (const p of PROVIDERS.filter((x) => x.ready())) {
+    try {
+      const r = await fetch(p.url(), { method: 'POST', headers: { authorization: `Bearer ${p.key()}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ model: p.model, messages, temperature, response_format: { type: 'json_object' } }) });
+      const text = await r.text();
+      if (!r.ok) throw new Error(`HTTP ${r.status}: ${text.slice(0, 160)}`);
+      const content = JSON.parse(text).choices[0].message.content.replace(/^```(json)?|```$/g, '').trim();
+      MODEL = `${p.name}:${p.model}`; return JSON.parse(content);
+    } catch (e) { errors.push(`${p.name}: ${e.message}`); }
+  }
+  throw new Error(errors.length ? errors.join(' | ') : 'no LLM provider connected (GEMINI_API_KEY or Cloudflare token)');
 }
 
 // Every number in the script must appear in the facts (allowing formatting differences); words-for-numbers checked too.
@@ -52,7 +64,7 @@ export async function writeScript(story, { attempts = 3 } = {}) {
       if (!problems.length) {
         // Second pass: independent fact check, sentence by sentence
         const v = await llm([{ role: 'system', content: 'You are a strict fact checker. For each sentence, answer whether it is fully supported by the facts. Output JSON {"unsupported": ["sentence", ...]}' }, { role: 'user', content: `Facts:\n${story.facts.map(([k, val]) => `- ${k}: ${val}`).join('\n')}\n\nSentences:\n${[s.hook, ...s.lines].map((x) => `- ${x}`).join('\n')}` }], 0);
-        if (!v.unsupported?.length) return { ...s, generator: MODEL, attempts: i + 1, factCheck: 'passed' };
+        if (!v.unsupported?.length) return { ...s, generator: MODEL, attempts: i + 1, factCheck: 'passed (independent LLM check + number grounding)' };
         feedback = `\n\nYour previous draft had unsupported sentences: ${v.unsupported.join(' | ')}. Rewrite using only the facts.`;
         last = v.unsupported;
       } else { feedback = `\n\nYour previous draft failed checks: ${problems.join('; ')}. Fix them.`; last = problems; }

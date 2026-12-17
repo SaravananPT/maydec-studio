@@ -1,17 +1,19 @@
 name: produce
-# Daily: discover → script (GitHub Models, free) → fact-check → voice (Kokoro) → render → QA → store → publish (connected platforms only).
+# Daily: discover → script (Gemini / Cloudflare Workers AI free tiers; template fallback) → fact-check → voice (Kokoro) → render → QA → store → publish (connected platforms only).
 on:
   schedule: [{ cron: "30 2 * * *" }]     # 08:00 IST
   workflow_dispatch:
     inputs: { force_key: { description: "optional story key", default: "" } }
-permissions: { contents: write, models: read }
+permissions: { contents: write }
 concurrency: { group: produce, cancel-in-progress: false }
 jobs:
   episode:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       GH_TOKEN: ${{ github.token }}
       FORCE_KEY: ${{ inputs.force_key }}
       PUBLISH_PUBLIC: ${{ vars.PUBLISH_PUBLIC }}

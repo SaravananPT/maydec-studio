@@ -4,7 +4,7 @@ Automated, data-driven space-science Shorts. Each episode is built from **new, v
 
 Pipeline (`.github/workflows/produce.yml`, daily):
 1. **Discover**: score today's candidates for newsworthiness × novelty × learned format weights (`src/discover.mjs`)
-2. **Script**: GitHub Models (free) writes from the facts only. Validators reject invented numbers, clickbait and wrong lengths, then an independent LLM fact check runs. A fact-verbatim template is the fallback (`src/script.mjs`)
+2. **Script**: free-tier LLM (Gemini → Cloudflare Workers AI) writes from the facts only. Validators reject invented numbers, clickbait and wrong lengths, then an independent LLM fact check runs. A fact-verbatim template is the fallback (`src/script.mjs`)
 3. **Voice**: Kokoro-82M (Apache-2.0) via kokoro-onnx (`src/tts.py`)
 4. **Visuals**: NASA Image Library (rights-filtered; anything crediting ESA/ESO/JAXA/© is skipped; images labelled "Illustrative"), plus generated to-scale diagrams (`src/render.mjs`)
 5. **QA gate**: duration, format, audio, fact check, sources, rights, AI disclosure → `READINESS.md`
