@@ -1,0 +1,8 @@
+node_modules/
+.venv/
+models/
+out/
+*.wav
+*.mp4
+test-results/
+.env*

@@ -1,0 +1,8 @@
+{
+ "weights": {
+  "asteroid": 1,
+  "exoplanet": 1,
+  "spaceweather": 1
+ },
+ "history": []
+}

@@ -1,0 +1,79 @@
+name: produce
+# Daily: discover → script (GitHub Models, free) → fact-check → voice (Kokoro) → render → QA → store → publish (connected platforms only).
+on:
+  schedule: [{ cron: "30 2 * * *" }]     # 08:00 IST
+  workflow_dispatch:
+    inputs: { force_key: { description: "optional story key", default: "" } }
+permissions: { contents: write, models: read }
+concurrency: { group: produce, cancel-in-progress: false }
+jobs:
+  episode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      FORCE_KEY: ${{ inputs.force_key }}
+      PUBLISH_PUBLIC: ${{ vars.PUBLISH_PUBLIC }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      IG_USER_ID: ${{ vars.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      FB_PAGE_ID: ${{ vars.FB_PAGE_ID }}
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: pip install -q kokoro-onnx soundfile numpy
+      - uses: actions/cache@v4
+        with: { path: models, key: kokoro-v1.0 }
+      - name: Voice model (Apache-2.0)
+        run: |
+          mkdir -p models; cd models
+          [ -f kokoro-v1.0.onnx ] || curl -sL -o kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+          [ -f voices-v1.0.bin ] || curl -sL -o voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+      - run: npm test
+      - name: Produce episode
+        id: produce
+        run: node src/produce.mjs && echo "dir=$(node -e "console.log(require('./data/episodes.json').at(-1).dir)")" >> "$GITHUB_OUTPUT"
+        env: { PYTHON: python }
+      - name: Store video (draft release = visible to repo owner only)
+        run: |
+          d="${{ steps.produce.outputs.dir }}"; name=$(basename "$d")
+          f=$(node -e "const e=require('./data/episodes.json').at(-1);console.log(e.date+'-'+e.format)")
+          cp "$d/video.mp4" "$f.mp4"
+          gh release create "ep-$name" "$f.mp4" "$d/captions.srt" "$d/metadata.json" "$d/rights.json" "$d/READINESS.md" --draft --title "$(node -e "console.log(require('./$d/metadata.json').title)")" --notes-file "$d/READINESS.md"
+          if [ "$PUBLISH_PUBLIC" = "true" ]; then gh release edit "ep-$name" --draft=false; echo "RELEASE_BASE=https://github.com/${{ github.repository }}/releases/download/ep-$name" >> "$GITHUB_ENV"; fi
+      - name: Publish to connected platforms
+        run: node src/publish.mjs
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        with: { name: episode, path: "${{ steps.produce.outputs.dir }}", retention-days: 14 }
+      - name: Commit episode log
+        run: |
+          git config user.name "maydec-studio-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ && git commit -qm "episode: $(node -e "console.log(require('./data/episodes.json').at(-1).title)")" && git push || echo "nothing to commit"
+  optimize:
+    if: ${{ github.event.schedule == '30 2 * * *' || github.event_name == 'workflow_dispatch' }}
+    needs: episode
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node src/optimize.mjs
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      - run: |
+          git config user.name "maydec-studio-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ && git commit -qm "optimize: stats + format weights" && git push || echo "no changes"
