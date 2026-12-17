@@ -1,1 +1,13 @@
-[]
+[
+ {
+  "key": "asteroid-2026XS9-2026-Dec-19",
+  "format": "asteroid",
+  "date": "2026-12-17",
+  "dir": "out/2026-12-17-asteroid-2026XS9-2026-Dec-19",
+  "title": "Asteroid (2026 XS9) passes Earth safely",
+  "qa": true,
+  "durationSec": 45.37,
+  "generator": "template",
+  "published": {}
+ }
+]
