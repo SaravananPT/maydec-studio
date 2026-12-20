@@ -31,5 +31,16 @@
   "durationSec": 43.77,
   "generator": "template",
   "published": {}
+ },
+ {
+  "key": "exoplanet-TOI1266d",
+  "format": "exoplanet",
+  "date": "2026-12-20",
+  "dir": "out/2026-12-20-exoplanet-TOI1266d",
+  "title": "TOI-1266 d: a world 117 light-years (36 parsecs) away",
+  "qa": true,
+  "durationSec": 38.27,
+  "generator": "template",
+  "published": {}
  }
 ]
