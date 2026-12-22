@@ -53,5 +53,16 @@
   "durationSec": 44.13,
   "generator": "template",
   "published": {}
+ },
+ {
+  "key": "spaceweather-2026-12-24T03:00:00",
+  "format": "spaceweather",
+  "date": "2026-12-22",
+  "dir": "out/2026-12-22-spaceweather-2026-12-24T03:00:00",
+  "title": "Geomagnetic outlook: Kp 5",
+  "qa": true,
+  "durationSec": 22.7,
+  "generator": "template",
+  "published": {}
  }
 ]
