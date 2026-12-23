@@ -64,5 +64,16 @@
   "durationSec": 22.7,
   "generator": "template",
   "published": {}
+ },
+ {
+  "key": "asteroid-2026YO1-2026-Dec-23",
+  "format": "asteroid",
+  "date": "2026-12-23",
+  "dir": "out/2026-12-23-asteroid-2026YO1-2026-Dec-23",
+  "title": "Asteroid (2026 YO1) passes Earth safely",
+  "qa": true,
+  "durationSec": 43.93,
+  "generator": "template",
+  "published": {}
  }
 ]
