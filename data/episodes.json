@@ -86,5 +86,16 @@
   "durationSec": 32.07,
   "generator": "template",
   "published": {}
+ },
+ {
+  "key": "asteroid-2026XP5-2027-Jan-03",
+  "format": "asteroid",
+  "date": "2026-12-25",
+  "dir": "out/2026-12-25-asteroid-2026XP5-2027-Jan-03",
+  "title": "Asteroid (2026 XP5) passes Earth safely",
+  "qa": true,
+  "durationSec": 46.93,
+  "generator": "template",
+  "published": {}
  }
 ]
