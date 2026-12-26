@@ -97,5 +97,16 @@
   "durationSec": 46.93,
   "generator": "template",
   "published": {}
+ },
+ {
+  "key": "exoplanet-GJ3378b",
+  "format": "exoplanet",
+  "date": "2026-12-26",
+  "dir": "out/2026-12-26-exoplanet-GJ3378b",
+  "title": "GJ 3378 b: a world 25 light-years (8 parsecs) away",
+  "qa": true,
+  "durationSec": 35.4,
+  "generator": "template",
+  "published": {}
  }
 ]
