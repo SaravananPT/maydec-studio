@@ -108,5 +108,16 @@
   "durationSec": 35.4,
   "generator": "template",
   "published": {}
+ },
+ {
+  "key": "asteroid-2026YP2-2026-Dec-29",
+  "format": "asteroid",
+  "date": "2026-12-27",
+  "dir": "out/2026-12-27-asteroid-2026YP2-2026-Dec-29",
+  "title": "Asteroid (2026 YP2) passes Earth safely",
+  "qa": true,
+  "durationSec": 46.1,
+  "generator": "template",
+  "published": {}
  }
 ]
