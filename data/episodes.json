@@ -119,5 +119,16 @@
   "durationSec": 46.1,
   "generator": "template",
   "published": {}
+ },
+ {
+  "key": "exoplanet-ProximaCend",
+  "format": "exoplanet",
+  "date": "2026-12-28",
+  "dir": "out/2026-12-28-exoplanet-ProximaCend",
+  "title": "Proxima Cen d: a world 4 light-years (1 parsecs) away",
+  "qa": true,
+  "durationSec": 31.17,
+  "generator": "template",
+  "published": {}
  }
 ]
