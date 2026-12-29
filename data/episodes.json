@@ -130,5 +130,16 @@
   "durationSec": 31.17,
   "generator": "template",
   "published": {}
+ },
+ {
+  "key": "asteroid-2026XO9-2026-Dec-30",
+  "format": "asteroid",
+  "date": "2026-12-29",
+  "dir": "out/2026-12-29-asteroid-2026XO9-2026-Dec-30",
+  "title": "Asteroid (2026 XO9) passes Earth safely",
+  "qa": true,
+  "durationSec": 46,
+  "generator": "template",
+  "published": {}
  }
 ]
