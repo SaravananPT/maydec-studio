@@ -141,5 +141,16 @@
   "durationSec": 46,
   "generator": "template",
   "published": {}
+ },
+ {
+  "key": "exoplanet-L9859f",
+  "format": "exoplanet",
+  "date": "2026-12-30",
+  "dir": "out/2026-12-30-exoplanet-L9859f",
+  "title": "L 98-59 f: a world 35 light-years (11 parsecs) away",
+  "qa": true,
+  "durationSec": 33.9,
+  "generator": "template",
+  "published": {}
  }
 ]
