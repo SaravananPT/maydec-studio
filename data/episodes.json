@@ -152,5 +152,16 @@
   "durationSec": 33.9,
   "generator": "template",
   "published": {}
+ },
+ {
+  "key": "spaceweather-2027-01-01T03:00:00",
+  "format": "spaceweather",
+  "date": "2026-12-31",
+  "dir": "out/2026-12-31-spaceweather-2027-01-01T03:00:00",
+  "title": "Geomagnetic outlook: Kp 5",
+  "qa": true,
+  "durationSec": 23.27,
+  "generator": "template",
+  "published": {}
  }
 ]
