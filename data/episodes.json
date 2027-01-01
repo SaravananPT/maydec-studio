@@ -163,5 +163,16 @@
   "durationSec": 23.27,
   "generator": "template",
   "published": {}
+ },
+ {
+  "key": "asteroid-2026YM3-2027-Jan-02",
+  "format": "asteroid",
+  "date": "2027-01-01",
+  "dir": "out/2027-01-01-asteroid-2026YM3-2027-Jan-02",
+  "title": "Asteroid (2026 YM3) passes Earth safely",
+  "qa": true,
+  "durationSec": 44.77,
+  "generator": "template",
+  "published": {}
  }
 ]
