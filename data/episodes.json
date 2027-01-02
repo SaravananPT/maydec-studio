@@ -174,5 +174,16 @@
   "durationSec": 44.77,
   "generator": "template",
   "published": {}
+ },
+ {
+  "key": "exoplanet-Gl725Bc",
+  "format": "exoplanet",
+  "date": "2027-01-02",
+  "dir": "out/2027-01-02-exoplanet-Gl725Bc",
+  "title": "Gl 725 B c: a world 22 light-years (7 parsecs) away",
+  "qa": true,
+  "durationSec": 34.83,
+  "generator": "template",
+  "published": {}
  }
 ]
